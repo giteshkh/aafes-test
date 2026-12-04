@@ -83,7 +83,7 @@ Create one **Python** run/debug configuration (not "Python tests"):
 | Field | Value |
 |---|---|
 | Run type | `script` (change the dropdown from `module`) |
-| Script path | macOS/Linux: `<project>/.venv/bin/browserstack-sdk`; **Windows: `<project>\.venv\Scripts\browserstack-sdk.exe`** (this path only, no arguments) |
+| Script path | macOS/Linux: `<project>/.venv/bin/browserstack-sdk`; **Windows: `<project>\bstack_sdk_launcher.py`** (see "Windows" below; this path only, no arguments) |
 | Script parameters | `pytest -s $FilePath$` |
 | Working directory | the project root |
 | Python interpreter | the project's `.venv` |
@@ -101,14 +101,34 @@ BROWSERSTACK_CONFIG_FILE=browserstack_android.yml .venv/bin/browserstack-sdk pyt
 Windows PowerShell:
 
 ```powershell
-$env:BROWSERSTACK_CONFIG_FILE="browserstack_android.yml"; .\.venv\Scripts\browserstack-sdk.exe pytest -s Run_Local_Debugger_Wikipedia.py
+$env:BROWSERSTACK_CONFIG_FILE="browserstack_android.yml"; .\.venv\Scripts\python.exe bstack_sdk_launcher.py pytest -s Run_Local_Debugger_Wikipedia.py
 ```
 
 Windows cmd:
 
 ```bat
-set BROWSERSTACK_CONFIG_FILE=browserstack_android.yml && .venv\Scripts\browserstack-sdk.exe pytest -s Run_Local_Debugger_Wikipedia.py
+set BROWSERSTACK_CONFIG_FILE=browserstack_android.yml && .venv\Scripts\python.exe bstack_sdk_launcher.py pytest -s Run_Local_Debugger_Wikipedia.py
 ```
+
+### Windows: run/debug the SDK from PyCharm
+
+On macOS/Linux pip installs `browserstack-sdk` as a plain Python script in `.venv/bin`, so a PyCharm Python configuration can point straight at it. On Windows pip installs `.venv\Scripts\browserstack-sdk.exe`, a compiled launcher that PyCharm cannot run as a Python script, and `python -m browserstack_sdk` does not work because the package has no `__main__.py`.
+
+Use the included `bstack_sdk_launcher.py` instead. It looks up the SDK's own `browserstack-sdk` console entry point and calls it, so everything else is identical to the macOS flow. Do not remove the `if __name__ == "__main__":` guard: the SDK starts pytest in a separate worker process that re-imports the launcher, and without the guard each worker would start the SDK again.
+
+Steps (PyCharm, Windows):
+
+1. Run > Edit Configurations > **Add** > **Python** (not "Python tests").
+2. Run type: **script** (change the dropdown from `module`).
+3. Script path: `<project>\bstack_sdk_launcher.py` (path only, no arguments).
+4. Script parameters: `pytest -s $FilePath$`
+5. Working directory: the project root.
+6. Python interpreter: the project's `.venv`.
+7. Environment variables: `PYTHONUNBUFFERED=1;BROWSERSTACK_CONFIG_FILE=browserstack_android.yml`
+8. Leave "Paths to .env files" empty (the code loads `.env` itself). Apply, OK.
+9. Open `Run_Local_Debugger_Wikipedia.py` (Wikipedia test) or `Run_Local_Debugger.py` (sign-in runner) in the editor, select this configuration and press **Run** or **Debug**. `$FilePath$` passes the open file to pytest.
+
+Expected log: `claimed leader role`, `Total tests collected: 1`, then the test result. The launcher also works on macOS/Linux, so the same configuration can be used there.
 
 `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY` and `AppURL` must also be in the environment. `conftest.py` and `Initializer.py` load `.env` themselves, but export them in the shell to be safe.
 
