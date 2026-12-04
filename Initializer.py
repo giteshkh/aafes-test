@@ -4,6 +4,15 @@ from appium import webdriver
 from appium.options.common.base import AppiumOptions
 from percy import percy_screenshot
 
+# Load .env from the project root (absolute path, independent of the working directory) so the
+# credentials below are populated however this module is imported (PyCharm, pytest, SDK).
+try:
+    from dotenv import load_dotenv
+    load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+                override=False)
+except ImportError:
+    pass
+
 
 class Initializer:
     USERNAME = os.environ.get('BROWSERSTACK_USERNAME', '')

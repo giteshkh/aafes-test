@@ -6,17 +6,15 @@ is visible with the Search bar present.
 
 Execution modes
 ---------------
-1. Via SDK (CI or local with SDK):
-       browserstack-sdk pytest --config browserstack.yml smoke/test_wikipedia_sample.py
+1. Legacy (NO SDK, direct Appium):
+       pytest -s Run_Local_Debugger_Wikipedia.py
 
-2. Via Run_Config_Wikipedia.py (SDK, suite runner):
-       python Run_Config_Wikipedia.py
+2. Same file through the SDK (BrowserStack SDK wraps the legacy runner):
+       browserstack-sdk pytest -s Run_Local_Debugger_Wikipedia.py
+   with BROWSERSTACK_CONFIG_FILE=browserstack_android.yml
 
-3. Via Run_Local_Debugger_Wikipedia.py (NO SDK, direct Appium):
-       pytest Run_Local_Debugger_Wikipedia.py::TestLocalWikipedia
-
-The test uses `request.node.driver` which is injected by conftest.py
-(SDK mode) or by the local debugger fixture (non-SDK mode).
+The test uses `request.node.driver`, which is injected by the local debugger
+fixture in Run_Local_Debugger_Wikipedia.py.
 
 .env support
 ------------
@@ -116,8 +114,7 @@ class TestWikipediaSample:
     def _get_driver(self, request):
         """Return the injected driver or skip when none is available."""
         if not hasattr(request.node, "driver") or request.node.driver is None:
-            pytest.skip("No driver injected — run via Run_Local_Debugger_Wikipedia.py "
-                        "or smoke/conftest.py")
+            pytest.skip("No driver injected — run via Run_Local_Debugger_Wikipedia.py")
         return request.node.driver
 
     def _open_tab(self, driver, tab_desc):
@@ -205,8 +202,7 @@ class TestWikipediaSample:
         # When run directly by pytest (not via Run_Local_Debugger_Wikipedia.py),
         # request.node.driver may not be set — skip gracefully in that case.
         if not hasattr(request.node, "driver") or request.node.driver is None:
-            pytest.skip("No driver injected — run via Run_Local_Debugger_Wikipedia.py "
-                        "or smoke/conftest.py")
+            pytest.skip("No driver injected — run via Run_Local_Debugger_Wikipedia.py")
         driver = request.node.driver
         session_id = driver.session_id
 

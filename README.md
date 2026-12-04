@@ -83,7 +83,7 @@ Create one **Python** run/debug configuration (not "Python tests"):
 | Field | Value |
 |---|---|
 | Run type | `script` (change the dropdown from `module`) |
-| Script path | macOS/Linux: `<project>/.venv/bin/browserstack-sdk`; **Windows: `<project>\.venv\Scripts\browserstack-sdk.exe`** (this path only, no arguments) |
+| Script path | macOS/Linux: `<project>/.venv/bin/browserstack-sdk` · Windows: `<project>\.venv\Scripts\browserstack-sdk.exe` (this path only, no arguments) |
 | Script parameters | `pytest -s $FilePath$` |
 | Working directory | the project root |
 | Python interpreter | the project's `.venv` |
@@ -109,6 +109,32 @@ Windows cmd:
 ```bat
 set BROWSERSTACK_CONFIG_FILE=browserstack_android.yml && .venv\Scripts\browserstack-sdk.exe pytest -s Run_Local_Debugger_Wikipedia.py
 ```
+
+### Windows: same configuration, different Script path
+
+The configuration is identical on Windows. Only the Script path changes, to the `.exe` that pip installs in the venv:
+
+1. Run > Edit Configurations > **Add** > **Python** (not "Python tests").
+2. Run type: **script** (change the dropdown from `module`).
+3. Script path: `<project>\.venv\Scripts\browserstack-sdk.exe` (path only, no arguments).
+4. Script parameters: `pytest -s $FilePath$`
+5. Working directory: the project root.
+6. Python interpreter: the project's `.venv`.
+7. Environment variables: `PYTHONUNBUFFERED=1;BROWSERSTACK_CONFIG_FILE=browserstack_android.yml`
+8. Leave "Paths to .env files" empty (the code loads `.env` itself). Apply, OK.
+9. Open `Run_Local_Debugger_Wikipedia.py` (Wikipedia test) or `Run_Local_Debugger.py` (sign-in runner) in the editor, select this configuration and press **Run** or **Debug**. `$FilePath$` passes the open file to pytest.
+
+This was run and debugged on a Windows VM: breakpoints in the test file are hit and stepping into or continuing the test works.
+
+Expected log: `claimed leader role`, `Total tests collected: 1`, then the test result.
+
+### How to reproduce this on your side
+
+1. Install the dependencies in the project's `.venv`: `pip install -r requirements.txt`.
+2. Copy `env.example` to `.env` and fill in the BrowserStack credentials, `AppURL` and device values.
+3. Create the run/debug configuration above (Script path is the only difference between macOS/Linux and Windows).
+4. Open your existing legacy runner (for example `Run_Local_Debugger.py`) and press Run or Debug. No change to the runner or the tests is needed; the SDK wraps the file you have open and merges `browserstack_android.yml` with the capabilities from `Initializer.py`.
+5. For iOS, keep a separate yml (for example `browserstack_ios.yml`) and set `BROWSERSTACK_CONFIG_FILE` to it in the configuration's environment variables.
 
 `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY` and `AppURL` must also be in the environment. `conftest.py` and `Initializer.py` load `.env` themselves, but export them in the shell to be safe.
 
