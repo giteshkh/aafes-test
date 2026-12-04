@@ -157,7 +157,7 @@ browserstack-sdk pytest -s Run_Local_Debugger.py
 ```
 
 In PyCharm: a **Python** (not "Python tests") run/debug configuration with
-script path `<project>/.venv/bin/browserstack-sdk` (Windows: `<project>\bstack_sdk_launcher.py`, see README.md "Windows: run/debug the SDK from PyCharm"), script parameters
+script path `<project>/.venv/bin/browserstack-sdk` (Windows: `<project>\.venv\Scripts\browserstack-sdk.exe`), script parameters
 `pytest -s $FilePath$`, working directory = project root, and the environment variables above.
 Use the Python interpreter of the project's `.venv`.
 A fixed script path with the arguments in "Script parameters" avoids `FileNotFoundError`.
