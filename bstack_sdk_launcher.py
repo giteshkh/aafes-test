@@ -16,8 +16,28 @@ The `if __name__ == "__main__":` guard is REQUIRED: the SDK starts pytest in a
 separate worker process that re-imports this file. Without the guard each worker
 would start the SDK again and crash before any test runs.
 """
+import os
 import sys
 from importlib.metadata import entry_points
+
+# Load .env (absolute path, independent of the working directory) so the yml's ${VAR} placeholders
+# resolve, then default the build/session metadata. Without a default the SDK shows the literal
+# text "${BUILD_NUMBER}" in the dashboard build name when a variable is not defined.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+                override=False)
+except ImportError:
+    pass
+
+_platform = os.environ.get("PlatformType", "android")
+for _name, _default in (
+    ("BUILD_NUMBER", "1"),
+    ("BUILD_NAME", "MEA | Wikipedia | " + _platform),
+    ("SESSION_NAME", "test_wikipedia_sample"),
+):
+    if not os.environ.get(_name):
+        os.environ[_name] = _default
 
 
 def main():
