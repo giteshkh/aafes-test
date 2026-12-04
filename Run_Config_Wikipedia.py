@@ -20,6 +20,7 @@ CI: set the same env vars as pipeline secrets and run the same command.
 
 import os
 import subprocess
+import sys
 
 # ── Load .env using absolute path so PyCharm's play button works too ─────────
 try:
@@ -54,12 +55,16 @@ os.environ["BUILD_NUMBER"]  = build_number
 os.environ["BROWSERSTACK_CONFIG_FILE"] = "browserstack_wikipedia.yml"
 
 # ── Run the Wikipedia sample test via the BrowserStack SDK ───────────────────
-command = (
-    "browserstack-sdk pytest "
-    "--config browserstack_wikipedia.yml "
-    "smoke/test_wikipedia_sample.py "
-    "--alluredir=allure-results"
-)
+# Cross-platform (Windows/macOS/Linux): no shell, and the SDK entry point is invoked through the
+# current interpreter (the PyCharm venv) so PATH / .exe / quoting differences don't matter.
+_root = os.path.dirname(os.path.abspath(__file__))
+_sdk = "import sys; from browserstack_sdk import run_on_browserstack; sys.exit(run_on_browserstack())"
+command = [
+    sys.executable, "-c", _sdk, "pytest",
+    "--config", "browserstack_wikipedia.yml",
+    os.path.join("smoke", "test_wikipedia_sample.py"),
+    "--alluredir=allure-results",
+]
 
-print(f"Running: {command}")
-subprocess.run(command, shell=True)
+print(f"Running: {' '.join(command[:2])} ... {' '.join(command[4:])}")
+sys.exit(subprocess.run(command, cwd=_root).returncode)
