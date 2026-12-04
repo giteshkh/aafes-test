@@ -23,7 +23,11 @@ pip install -r requirements.txt
 Copy `env.example` to `.env` (it is git-ignored) and fill it in:
 
 ```bash
-cp env.example .env
+cp env.example .env          # macOS / Linux
+```
+
+```powershell
+Copy-Item env.example .env   # Windows PowerShell  (cmd: copy env.example .env)
 ```
 
 ```
@@ -79,7 +83,7 @@ Create one **Python** run/debug configuration (not "Python tests"):
 | Field | Value |
 |---|---|
 | Run type | `script` (change the dropdown from `module`) |
-| Script path | `<project>/.venv/bin/browserstack-sdk` (this path only, no arguments) |
+| Script path | macOS/Linux: `<project>/.venv/bin/browserstack-sdk`; **Windows: `<project>\.venv\Scripts\browserstack-sdk.exe`** (this path only, no arguments) |
 | Script parameters | `pytest -s $FilePath$` |
 | Working directory | the project root |
 | Python interpreter | the project's `.venv` |
@@ -92,6 +96,18 @@ Terminal equivalent:
 
 ```bash
 BROWSERSTACK_CONFIG_FILE=browserstack_android.yml .venv/bin/browserstack-sdk pytest -s Run_Local_Debugger_Wikipedia.py
+```
+
+Windows PowerShell:
+
+```powershell
+$env:BROWSERSTACK_CONFIG_FILE="browserstack_android.yml"; .\.venv\Scripts\browserstack-sdk.exe pytest -s Run_Local_Debugger_Wikipedia.py
+```
+
+Windows cmd:
+
+```bat
+set BROWSERSTACK_CONFIG_FILE=browserstack_android.yml && .venv\Scripts\browserstack-sdk.exe pytest -s Run_Local_Debugger_Wikipedia.py
 ```
 
 `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY` and `AppURL` must also be in the environment. `conftest.py` and `Initializer.py` load `.env` themselves, but export them in the shell to be safe.
@@ -141,4 +157,4 @@ The SDK scan was confirmed in the logs. The screen reader report itself was not 
 | `BROWSERSTACK_INVALID_PLATFORM_NAME_DDA` | `PlatformType`, `DeviceName` or `DeviceVersion` not set | set them |
 | `PROXY_UNAWARE_OS_NOT_SUPPORTED` | `proxyUnawareApp: true` with an app that cannot use it | set it to `false` for that app |
 | `FileNotFoundError` in PyCharm | arguments typed into the script path | put only the SDK path there; the rest in Script parameters |
-| SDK exits at once with `follower joined leader`, no pytest output | stale SDK sockets from an earlier run | `rm -f /tmp/sdk-platform-*.sock` when no SDK run is in progress |
+| SDK exits at once with `follower joined leader`, no pytest output | stale SDK sockets from an earlier run | macOS/Linux: `rm -f /tmp/sdk-platform-*.sock` when no SDK run is in progress. Windows: delete any `sdk-platform-*` files in `%TEMP%` when no SDK run is in progress, or retry |

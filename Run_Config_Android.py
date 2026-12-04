@@ -14,6 +14,7 @@ CI: set the same env vars as pipeline secrets and run the same command.
 
 import os
 import subprocess
+import sys
 from datetime import datetime
 
 # ── Load .env using absolute path so PyCharm's play button works too ─────────
@@ -59,10 +60,12 @@ if suite_name == "Smoke":
     for test_class in test_classes:
         os.environ["SESSION_NAME"] = test_class
         os.environ["BUILD_NAME"] = "MEA | Smoke | " + platform_type
-        command = (
-            f'browserstack-sdk pytest '
-            f'--config browserstack_android.yml '
-            f'smoke/{test_class}.py '
-            f'--alluredir=allure-results'
-        )
-        subprocess.run(command, shell=True)
+        # Cross-platform: no shell; SDK entry point run via the current interpreter (PyCharm venv).
+        sdk = "import sys; from browserstack_sdk import run_on_browserstack; sys.exit(run_on_browserstack())"
+        command = [
+            sys.executable, "-c", sdk, "pytest",
+            "--config", "browserstack_android.yml",
+            os.path.join("smoke", f"{test_class}.py"),
+            "--alluredir=allure-results",
+        ]
+        subprocess.run(command, cwd=os.path.dirname(os.path.abspath(__file__)))

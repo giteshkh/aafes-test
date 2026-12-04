@@ -28,7 +28,7 @@ APP_USERNAME=<app test user>
 APP_PASSWORD=<app test password>
 ```
 
-Load it before running (`set -a; source .env; set +a`), or use PyCharm's
+Load it before running (macOS/Linux: `set -a; source .env; set +a`; Windows: not needed, the code loads `.env` itself), or use PyCharm's
 "Paths to .env files" / environment variables field.
 Values containing spaces must be quoted when sourced from a shell.
 
@@ -157,7 +157,7 @@ browserstack-sdk pytest -s Run_Local_Debugger.py
 ```
 
 In PyCharm: a **Python** (not "Python tests") run/debug configuration with
-script path `<project>/.venv/bin/browserstack-sdk`, script parameters
+script path `<project>/.venv/bin/browserstack-sdk` (Windows: `<project>\.venv\Scripts\browserstack-sdk.exe`), script parameters
 `pytest -s $FilePath$`, working directory = project root, and the environment variables above.
 Use the Python interpreter of the project's `.venv`.
 A fixed script path with the arguments in "Script parameters" avoids `FileNotFoundError`.
@@ -175,7 +175,7 @@ python -m pytest -s Run_Local_Debugger.py
   second. The first session is created and not used by the test.
 - **Stale SDK sockets.** If an SDK run exits immediately with `follower joined leader`
   and no pytest output, remove leftovers with `rm -f /tmp/sdk-platform-*.sock`
-  (only when no SDK run is in progress).
+  (only when no SDK run is in progress). On Windows delete any `sdk-platform-*` files in `%TEMP%` instead.
 - **SDK version.** Verified on 1.61.2 (the `-latest` tarball at the time). 1.55.2 also
   worked for the same config. Upgrading the SDK also upgraded `selenium` (4.21.0 to 4.36.0)
   and other dependencies.
